@@ -1,0 +1,31 @@
+{
+  "name": "pokevent-testing",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "wdio": "wdio run ./wdio.conf.ts",
+    "homePage": "wdio run ./test/specs/homePageTests.e2e.ts",
+    "eventsPage": "wdio run ./test/specs/eventsPageTests.e2e.ts",
+    "ticketsPage": "wdio run ./test/specs/ticketsPageTests.e2e.ts",
+    "searchPage": "wdio run ./test/specs/searchPageTests.e2e.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.8.1",
+    "@wdio/appium-service": "^9.20.0",
+    "@wdio/cli": "^9.20.0",
+    "@wdio/local-runner": "^9.20.0",
+    "@wdio/mocha-framework": "^9.20.0",
+    "@wdio/spec-reporter": "^9.20.0",
+    "@wdio/types": "^9.20.0",
+    "@wdio/visual-service": "^9.0.0",
+    "appium-uiautomator2-driver": "^5.0.5",
+    "typescript": "^5.9.3"
+  }
+}

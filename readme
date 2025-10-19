@@ -1,0 +1,114 @@
+# pokevent-testing
+
+Small WebdriverIO + Appium test project for the Pokemon Events app.
+
+## Repo layout
+- `apps/` — local APK(s) (e.g. `app-debug.apk`)
+- `test/specs/` — test specs
+- `test/pageobjects/` — page objects and helpers
+- `tmp/` — runtime files (kept with `.gitkeep`)
+- `wdio.conf.ts` — WDIO configuration
+
+## Prerequisites
+- Node.js (>=16)
+- Java JDK (for Android tools)
+- Android SDK + platform-tools (adb)
+- Appium (local or via WDIO service)
+- An Android device/emulator connected (run `adb devices`)
+
+## Quick setup
+1. Install dependencies
+```powershell
+npm install
+```
+
+2. Ensure Appium is available (if not using WDIO Appium service)
+```powershell
+npx appium
+```
+
+## Run tests
+Run full suite:
+```powershell
+npx wdio run ./wdio.conf.ts
+```
+
+Run a single spec:
+```powershell
+these can be found as what to run in package.json
+```
+
+Temporarily run a single test block by adding `.only` to the target `it` or `describe`.
+
+## Common troubleshooting / commands
+- List connected devices:
+```powershell
+adb devices
+```
+- Install test-only APK:
+```powershell
+adb install -t "C:{[path]}\app-debug.apk"
+```
+- Dump UI hierarchy for locator discovery:
+```powershell
+adb shell uiautomator dump /sdcard/window_dump.xml
+adb pull /sdcard/window_dump.xml
+```
+- Find package name:
+```powershell
+adb shell pm list packages | findstr reydix
+```
+
+## WDIO config tips
+- Use absolute path for reliability:
+```ts
+"appium:app": "C:{[path]}\\app-debug.apk"
+```
+- Make Appium install test-only apks:
+```ts
+"appium:allowTestPackages": true
+```
+- For fresh install between sessions (note WDIO restarts between `describe` blocks / spec files, not `it`):
+```ts
+"appium:noReset": false,
+"appium:fullReset": true,
+restartSession: true
+```
+
+## Test isolation
+- WDIO `restartSession: true` creates new sessions between `describe` blocks and spec files, not between `it` blocks.
+- For per-`it` isolation either:
+  - Put each test in its own `describe`/spec file, or
+  - Manually clear app state in `beforeEach`:
+    ```ts
+    // @ts-ignore
+    await browser.execute('mobile: clearApp', { appId: 'com.example.yourapp' });
+    ```
+
+## Gestures & swipes
+- Prefer element-scoped `scrollGesture` to avoid Android edge gestures:
+```ts
+// element is a WebdriverIO element (carousel container)
+await browser.execute('mobile: scrollGesture', {
+  elementId: element.elementId,
+  direction: 'left', // or 'right'
+  percent: 1.2       // increase to jump further; repeat if necessary
+});
+```
+- If you need precise control, compute coords from `element.getLocation()`/`getSize()` and use `browser.performActions()`.
+
+## Locators
+- Prefer stable selectors:
+  - resource-id: `$('id:com.package:id/view')`
+  - accessibility id (content-desc): `$('~accessibility_id')`
+- Do not hardcode Appium runtime `elementId` values (session-specific).
+- Use Appium Inspector / uiautomator dump to find stable attributes.
+- there WERENT any stable elements in this apk
+## Reporters
+- Minimal: `dot` or `spec` reporters in `wdio.conf.ts`.
+- Rich: Allure reporter (add config in `wdio.conf.ts` and run `npx allure generate` / `npx allure open`).
+
+## Notes & next steps
+- Keep element lookups fresh; avoid caching element references across navigation or swipes.
+- Move helpers (swipe, safeClick, retries) into `test/pageobjects` or `test/helpers`.
+- Add CI-friendly reporters (Allure / JUnit) and upload artifacts/screenshots on failures.
